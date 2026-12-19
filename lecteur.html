@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>Lecteur - Mr Golden Movies</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif}
+header{padding:22px 16px;background:#111;border-bottom:1px solid #b78b25}
+.logo{text-align:center;color:#e9bd48;font-size:25px;font-weight:bold}
+.logo a{color:inherit;text-decoration:none}
+.subtitle{text-align:center;color:#aaa;font-size:12px;margin-top:7px}
+nav{display:flex;justify-content:space-around;padding:15px 5px;background:#151515}
+nav a{color:#ddd;font-size:13px;text-decoration:none}
+.back{display:inline-block;margin:18px 15px 0;color:#e9bd48;text-decoration:none;font-size:14px}
+.player{padding:15px;margin:12px;background:#141008;border:1px solid #8d6a20;border-radius:12px}
+.player h3{color:#e9bd48;margin-top:0}
+.player .tag{display:inline-block;font-size:11px;color:#e9bd48;border:1px solid #9c7520;border-radius:20px;padding:3px 9px;background:#151515;margin-bottom:12px}
+.player iframe,.player video{width:100%;aspect-ratio:16/9;min-height:220px;border:none;border-radius:8px;background:#000;display:block}
+.player p{color:#bbb;line-height:1.5;margin:14px 0 0}
+.message{text-align:center;color:#aaa;padding:30px 10px}
+footer{text-align:center;color:#b99a4a;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><a href="index.html">👑 MR GOLDEN MOVIES</a></div>
+<div class="subtitle">FILMS • SÉRIES • ANIME</div>
+</header>
+<nav>
+<a href="index.html">Accueil</a>
+<a href="index.html#Films">Films</a>
+<a href="index.html#Séries">Séries</a>
+<a href="index.html#Anime">Anime</a>
+</nav>
+<a class="back" href="index.html">← Retour au catalogue</a>
+<div class="player" id="player">
+<div class="message">Chargement...</div>
+</div>
+<footer>
+👑 MR GOLDEN MOVIES<br>
+Développé par Mr Golden
+</footer>
+<script>
+// Transforme les liens courants (Google Drive, YouTube) en lien lisible dans un lecteur intégré
+function lienIntegre(url){
+  const u = String(url || '').trim();
+  let m = u.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
+  if (m) return {type: 'iframe', src: 'https://drive.google.com/file/d/' + m[1] + '/preview'};
+  m = u.match(/drive\.google\.com\/(?:open|uc)\?(?:.*&)?id=([^&#]+)/);
+  if (m) return {type: 'iframe', src: 'https://drive.google.com/file/d/' + m[1] + '/preview'};
+  m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);
+  if (m) return {type: 'iframe', src: 'https://www.youtube.com/embed/' + m[1]};
+  if (/\.(mp4|webm|ogg|m4v)(\?|#|$)/i.test(u)) return {type: 'video', src: u};
+  return {type: 'iframe', src: u};
+}
+
+function message(texte){
+  const box = document.getElementById('player');
+  box.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'message';
+  div.textContent = texte;
+  box.appendChild(div);
+}
+
+const id = new URLSearchParams(location.search).get('id');
+
+if (!id){
+  message('Aucune vidéo sélectionnée.');
+} else {
+  fetch('catalogue.json', {cache: 'no-cache'})
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(data => {
+      const item = (Array.isArray(data) ? data : []).find(x => String(x.id) === id);
+      if (!item){ message('Vidéo introuvable.'); return; }
+
+      document.title = item.titre + ' - Mr Golden Movies';
+      const box = document.getElementById('player');
+      box.innerHTML = '';
+
+      const h3 = document.createElement('h3');
+      h3.textContent = item.titre;
+      box.appendChild(h3);
+
+      if (item.categorie){
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = item.categorie;
+        box.appendChild(tag);
+      }
+
+      const media = lienIntegre(item.lien_video);
+      let el;
+      if (media.type === 'video'){
+        el = document.createElement('video');
+        el.controls = true;
+        el.playsInline = true;
+      } else {
+        el = document.createElement('iframe');
+        el.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+        el.allowFullscreen = true;
+      }
+      el.src = media.src;
+      box.appendChild(el);
+
+      if (item.description){
+        const p = document.createElement('p');
+        p.textContent = item.description;
+        box.appendChild(p);
+      }
+    })
+    .catch(() => message('Impossible de charger le catalogue.'));
+}
+</script>
+</body>
+</html>

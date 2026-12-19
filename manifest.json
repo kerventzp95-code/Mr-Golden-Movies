@@ -1,0 +1,10 @@
+{
+  "name": "Mr Golden Movies",
+  "short_name": "Golden Movies",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080808",
+  "theme_color": "#D4AF37",
+  "description": "Mr Golden Movies - Films, séries et animes",
+  "icons": []
+}

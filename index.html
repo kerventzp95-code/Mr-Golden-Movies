@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>Mr Golden Movies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif}
+header{padding:22px 16px;background:#111;border-bottom:1px solid #b78b25}
+.logo{text-align:center;color:#e9bd48;font-size:25px;font-weight:bold}
+.subtitle{text-align:center;color:#aaa;font-size:12px;margin-top:7px}
+nav{display:flex;justify-content:space-around;padding:15px 5px;background:#151515}
+nav button{background:none;border:0;color:#ddd;font-size:13px}
+h2{color:#e9bd48;margin:22px 15px 12px}
+.search{margin:10px 15px}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid #b78b25;background:#191919;color:white}
+.categories{display:flex;gap:9px;overflow:auto;padding:12px}
+.categories button{background:#222;color:#e9bd48;border:1px solid #9c7520;padding:10px 17px;border-radius:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:12px}
+.movie{height:155px;border:1px solid #8d6a20;border-radius:12px;background:linear-gradient(145deg,#292014,#090909);display:flex;flex-direction:column;justify-content:end;padding:12px}
+.movie strong{color:#f1c54d;font-size:16px}
+.movie small{color:#bbb;margin-top:5px}
+footer{text-align:center;color:#b99a4a;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">👑 MR GOLDEN MOVIES</div>
+<div class="subtitle">FILMS • SÉRIES • ANIME</div>
+</header>
+<nav>
+<button onclick="show('Accueil')">Accueil</button>
+<button onclick="show('Films')">Films</button>
+<button onclick="show('Séries')">Séries</button>
+<button onclick="show('Anime')">Anime</button>
+</nav>
+<h2 id="heading">Bienvenue chez Mr Golden</h2>
+<div class="search">
+<input id="search" placeholder="🔎 Rechercher un titre..." oninput="filter()">
+</div>
+<div class="categories">
+<button onclick="show('Tous')">Tous</button>
+<button onclick="show('Films')">Films</button>
+<button onclick="show('Séries')">Séries</button>
+<button onclick="show('Anime')">Anime</button>
+</div>
+<div class="grid" id="catalog">
+<div class="movie" data-type="Films"><strong>Films</strong><small>Découvrir les films</small></div>
+<div class="movie" data-type="Séries"><strong>Séries</strong><small>Découvrir les séries</small></div>
+<div class="movie" data-type="Anime"><strong>Anime</strong><small>Découvrir les anime</small></div>
+<div class="movie" data-type="Anime"><strong>Anime VF</strong><small>Version française</small></div>
+<div class="movie" data-type="Anime"><strong>Anime VOSTFR</strong><small>Sous-titres français</small></div>
+<div class="movie" data-type="Films"><strong>Nouveautés</strong><small>À découvrir</small></div>
+</div>
+<footer>
+👑 MR GOLDEN MOVIES<br>
+Développé par Mr Golden
+</footer>
+<script>
+function show(type){
+document.getElementById('heading').textContent =
+type === 'Tous' || type === 'Accueil'
+? 'Bienvenue chez Mr Golden' : type;
+document.querySelectorAll('.movie').forEach(card=>{
+card.style.display =
+type === 'Tous' || type === 'Accueil' ||
+card.dataset.type === type ? 'flex':'none';
+});
+}
+function filter(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.movie').forEach(card=>{
+card.style.display=card.textContent.toLowerCase().includes(q)?'flex':'none';
+});
+}
+</script>
+</body>
+</html>

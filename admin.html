@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Mr Golden Movies</title>
+    <style>
+        body { font-family: sans-serif; background: #141414; color: white; padding: 20px; max-width: 500px; margin: auto; }
+        h2 { text-align: center; color: #e50914; }
+        label { font-size: 14px; color: #bbb; display: block; margin-top: 10px; }
+        input, select, textarea, button { width: 100%; padding: 12px; margin-top: 5px; border-radius: 6px; border: none; box-sizing: border-box; font-size: 16px; }
+        input, select, textarea { background: #2b2b2b; color: white; }
+        textarea { resize: vertical; height: 80px; }
+        button { background: #e50914; color: white; font-weight: bold; cursor: pointer; margin-top: 20px; }
+        button:disabled { background: #555; }
+        #status { margin-top: 15px; font-weight: bold; text-align: center; line-height: 1.4; }
+    </style>
+</head>
+<body>
+    <h2>Admin - Mr Golden Movies</h2>
+    
+    <label>Clé secrète GitHub (Token)</label>
+    <input type="password" id="token" placeholder="Colle ton Token (ghp_...)" required>
+    
+    <label>Titre</label>
+    <input type="text" id="titre" placeholder="Ex: Naruto - Épisode 4" required>
+    
+    <label>Catégorie</label>
+    <select id="categorie">
+        <option value="Anime">Anime</option>
+        <option value="Film">Film</option>
+        <option value="Série">Série</option>
+    </select>
+    
+    <label>Description</label>
+    <textarea id="description" placeholder="Résumé de l'épisode ou du film..." required></textarea>
+    
+    <label>Lien vidéo (Google Drive, etc.)</label>
+    <input type="url" id="lien_video" placeholder="Colle le lien de la vidéo ici" required>
+    
+    <button id="btn" onclick="ajouterContenu()">Publier sur le site</button>
+    <p id="status"></p>
+
+    <script>
+        document.getElementById('token').value = localStorage.getItem('gh_token') || '';
+
+        function creerId(texte) {
+            return texte.toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-+|-+$/g, "");
+        }
+
+        async function ajouterContenu() {
+            const token = document.getElementById('token').value.trim();
+            const titre = document.getElementById('titre').value.trim();
+            const categorie = document.getElementById('categorie').value;
+            const description = document.getElementById('description').value.trim();
+            const lien_video = document.getElementById('lien_video').value.trim();
+            const status = document.getElementById('status');
+            const btn = document.getElementById('btn');
+
+            if (!token || !titre || !lien_video) {
+                status.innerText = "⚠️ Remplis au moins le Token, le Titre et le Lien vidéo.";
+                return;
+            }
+
+            localStorage.setItem('gh_token', token);
+            btn.disabled = true;
+            status.innerText = "⏳ Envoi vers GitHub en cours...";
+
+            const url = ["https://", "api.", "github.com", "/repos/kerventzp95-code/Mr-Golden-Movies/contents/catalogue.json"].join("");
+
+            try {
+                const res = await fetch(url, { headers: { Authorization: `token ${token}` } });
+                if (!res.ok) throw new Error("Token invalide ou accès refusé.");
+                const data = await res.json();
+                
+                const contenuActuel = JSON.parse(decodeURIComponent(escape(atob(data.content))));
+
+                contenuActuel.push({
+                    id: creerId(titre),
+                    titre: titre,
+                    categorie: categorie,
+                    description: description,
+                    lien_video: lien_video
+                });
+
+                const nouveauContenu = btoa(unescape(encodeURIComponent(JSON.stringify(contenuActuel, null, 2))));
+                const updateRes = await fetch(url, {
+                    method: "PUT",
+                    headers: {
+                        Authorization: `token ${token}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: `Ajout de ${titre}`,
+                        content: nouveauContenu,
+                        sha: data.sha
+                    })
+                });
+
+                if (updateRes.ok) {
+                    status.innerText = "✅ Publié avec succès ! Ton site sera à jour dans environ 30 secondes.";
+                    document.getElementById('titre').value = '';
+                    document.getElementById('description').value = '';
+                    document.getElementById('lien_video').value = '';
+                } else {
+                    throw new Error("Impossible d'enregistrer sur GitHub.");
+                }
+            } catch (err) {
+                status.innerText = "❌ Erreur : " + err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

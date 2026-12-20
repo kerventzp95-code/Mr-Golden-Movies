@@ -125,15 +125,16 @@ document.querySelectorAll('[data-filter]').forEach(b =>
   }));
 document.getElementById('search').addEventListener('input', afficher);
 
-fetch('catalogue.json', {cache: 'no-cache'})
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+fetch('./catalogue.json?v=' + Date.now())
+  .then(r => { if (!r.ok) throw new Error('Erreur HTTP ' + r.status); return r.json(); })
   .then(data => {
     catalogue = (Array.isArray(data) ? data : []).map(item => ({...item, categorie: normaliserCategorie(item.categorie)}));
     show(decodeURIComponent(location.hash.slice(1)) || 'Tous');
   })
-  .catch(() => {
-    document.getElementById('catalog').innerHTML = '<div class="empty">Impossible de charger le catalogue.</div>';
+  .catch(err => {
+    document.getElementById('catalog').innerHTML = '<div class="empty">Erreur : ' + err.message + '</div>';
   });
+    
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

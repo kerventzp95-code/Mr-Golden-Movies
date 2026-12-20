@@ -59,7 +59,9 @@ footer{text-align:center;color:#b99a4a;padding:25px}
 Développé par Mr Golden
 </footer>
 <script>
-// Ramène les variantes d'écriture ("Film", "Série", "Animé"...) aux 3 catégories du site
+  window.onerror = function(m, u, l) { document.getElementById('catalog').innerHTML = '<div class="empty">Err L' + l + ': ' + m + '</div>'; };
+document.getElementById('catalog').innerHTML = '<div class="empty">Script démarré...</div>';
+
 function normaliserCategorie(c){
   const s = String(c || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   if (s.startsWith('film')) return 'Films';
